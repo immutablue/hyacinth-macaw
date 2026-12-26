@@ -71,6 +71,45 @@ ifeq ($(BACKEND),freebsd-be)
 	BUILD_FLAGS := --squash
 endif
 
+# -----------------------------------
+# Architecture. PLATFORM=<os>/<arch> selects it; otherwise ASAHI=1 means
+# linux/arm64 (Apple Silicon, the only thing those images exist for), Arch
+# means linux/amd64 (Arch publishes nothing else) and the rest is built for
+# this machine.
+#
+# As in Immutablue, a tag without an architecture is x86_64 and every other
+# architecture is named at its end: 45-aarch64, 45-nucleus-aarch64. That goes
+# for the base image and for yours, so an aarch64 build never overwrites the
+# x86_64 image. ASAHI images are aarch64 by definition and stay 45-asahi.
+# -----------------------------------
+ifndef PLATFORM
+ifeq ($(ASAHI),1)
+	PLATFORM := linux/arm64
+else ifeq ($(BACKEND),arch-bootc)
+	PLATFORM := linux/amd64
+else ifeq ($(BACKEND),freebsd-be)
+	PLATFORM := freebsd/$(if $(filter aarch64 arm64,$(shell uname -m)),arm64,amd64)
+else
+	PLATFORM := linux/$(if $(filter aarch64 arm64,$(shell uname -m)),arm64,amd64)
+endif
+endif
+
+# The second field only: PLATFORM may be linux/arm64/v8.
+PLATFORM_ARCH := $(word 2,$(subst /, ,$(PLATFORM)))
+ifeq ($(PLATFORM_ARCH),)
+$(error PLATFORM=$(PLATFORM) is not <os>/<arch>, e.g. linux/arm64)
+endif
+IMAGE_ARCH := $(PLATFORM_ARCH:arm64=aarch64)
+IMAGE_ARCH := $(IMAGE_ARCH:amd64=x86_64)
+ARCH_TAG_SUFFIX := $(if $(filter x86_64,$(IMAGE_ARCH)),,-$(IMAGE_ARCH))
+LATEST_TAG := latest$(ARCH_TAG_SUFFIX)
+
+ifeq ($(ASAHI),1)
+ifneq ($(IMAGE_ARCH),aarch64)
+$(error ASAHI=1 is aarch64 only, but PLATFORM=$(PLATFORM); drop PLATFORM or use linux/arm64)
+endif
+endif
+
 # The Immutablue tag the variants below build on: 45, arch, 15.1-freebsd
 BASE_TAG := $(VERSION)$(BASE_TAG_SUFFIX)
 
@@ -156,7 +195,7 @@ endif
 
 # Build-time customizations from build options
 ifeq ($(ASAHI),1)
-	BASE_IMAGE := quay.io/immutablue/immutablue:$(BASE_TAG)-asahi
+	BASE_IMAGE := $(BASE_IMAGE)-asahi
 	TAG := $(TAG)-asahi
 endif
 
@@ -174,6 +213,12 @@ endif
 ifeq ($(NIX), 1)
 	BASE_IMAGE := $(BASE_IMAGE)-nix
 	TAG := $(TAG)-nix
+endif
+
+# Last, after every variant; see "Architecture" above.
+ifneq ($(ASAHI),1)
+	BASE_IMAGE := $(BASE_IMAGE)$(ARCH_TAG_SUFFIX)
+	TAG := $(TAG)$(ARCH_TAG_SUFFIX)
 endif
 
 
@@ -228,9 +273,10 @@ build:
 ifeq ($(SET_AS_LATEST), 1)
 	buildah \
 		build \
+		--platform $(PLATFORM) \
 		--ignorefile ./.containerignore \
 		--no-cache \
-		-t $(IMAGE):latest \
+		-t $(IMAGE):$(LATEST_TAG) \
 		-t $(IMAGE):$(TAG) \
 		-t $(IMAGE):$(DATE_TAG) \
 		-f $(CONTAINERFILE) \
@@ -242,6 +288,7 @@ ifeq ($(SET_AS_LATEST), 1)
 else
 	buildah \
 		build \
+		--platform $(PLATFORM) \
 		--ignorefile ./.containerignore \
 		--no-cache \
 		-t $(IMAGE):$(TAG) \
@@ -260,7 +307,7 @@ push:
 ifeq ($(SET_AS_LATEST), 1)
 	buildah \
 		push \
-		$(IMAGE):latest
+		$(IMAGE):$(LATEST_TAG)
 endif
 	buildah \
 		push \

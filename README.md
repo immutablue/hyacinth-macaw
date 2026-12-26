@@ -25,11 +25,14 @@ Immutablue builds on more than one operating system, called a *backend*. Your cu
 |------|---------|------------|----------|
 | (none) | `fedora-bootc` | `quay.io/immutablue/immutablue:45` | `45` |
 | `NUCLEUS=1` | `fedora-bootc` | `quay.io/immutablue/immutablue:45-nucleus` | `45-nucleus` |
+| `ASAHI=1` | `fedora-bootc` (aarch64) | `quay.io/immutablue/immutablue:45-asahi` | `45-asahi` |
+| `PLATFORM=linux/arm64` | `fedora-bootc` (aarch64) | `quay.io/immutablue/immutablue:45-aarch64` | `45-aarch64` |
 | `ARCHLINUX=1` | `arch-bootc` | `quay.io/immutablue/immutablue:arch` | `arch` |
 | `ARCHLINUX=1 NUCLEUS=1` | `arch-bootc` | `quay.io/immutablue/immutablue:arch-nucleus` | `arch-nucleus` |
 | `FREEBSD=1` | `freebsd-be` | `quay.io/immutablue/immutablue:15.1-freebsd` | `15.1-freebsd` |
 | `FREEBSD=1 NUCLEUS=1` | `freebsd-be` | `quay.io/immutablue/immutablue:15.1-freebsd-nucleus` | `15.1-freebsd-nucleus` |
 
+- **Architecture**: images are built for the machine you build on unless you pass `PLATFORM=linux/arm64` or `PLATFORM=linux/amd64`; `ASAHI=1` always means `linux/arm64`. A tag without an architecture is x86_64, any other gets `-aarch64` at the end (`latest-aarch64` with `SET_AS_LATEST=1`), except `-asahi` tags. The Immutablue base has to be published for that architecture.
 - The scripts in `build/` detect the backend library the base image ships in `/usr/immutablue` and install packages, add repos and set services through it (dnf5, pacman or pkg; systemctl or sysrc).
 - Packages can be named once for every backend with the logical `pkg` lists, and per backend with the native `rpm`, `pacman` and `freebsd` lists:
 ```yaml

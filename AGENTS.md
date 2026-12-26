@@ -31,7 +31,8 @@ Inherit Immutablue variants by passing flags:
 | Flag | Description | Base Image |
 |------|-------------|------------|
 | `CYAN=1` | NVIDIA GPU support | `immutablue:45-cyan` |
-| `ASAHI=1` | Apple Silicon | `immutablue:45-asahi` |
+| `ASAHI=1` | Apple Silicon (always aarch64) | `immutablue:45-asahi` |
+| `PLATFORM=linux/arm64` | Other aarch64 machines (default when building on one) | `immutablue:45-aarch64` |
 | `KUBERBLUE=1` | Kubernetes | `kuberblue:45` |
 | `TRUEBLUE=1` | ZFS support | `trueblue:45` |
 | `LTS=1` | LTS kernel | `immutablue:45-lts` |
@@ -52,7 +53,7 @@ make CYAN=1 LTS=1 build       # NVIDIA + LTS
 
 ```bash
 make VERSION=42 build         # Build for Fedora 42
-make SET_AS_LATEST=1 build    # Also tag as :latest
+make SET_AS_LATEST=1 build    # Also tag as :latest (:latest-aarch64 on aarch64)
 make push                     # Push to registry
 make iso                      # Build installation ISO
 make rebase                   # Rebase current system to this image
@@ -185,4 +186,4 @@ Images are pushed to:
 quay.io/immutablue/hyacinth-macaw:<tag>
 ```
 
-Tags follow pattern: `<version>[-variant...]` (e.g., `45`, `45-asahi`, `45-cyan-lts`)
+Tags follow pattern: `<version>[-variant...]` (e.g., `45`, `45-asahi`, `45-cyan-lts`). A tag without an architecture is x86_64; aarch64 builds end in `-aarch64` (`45-aarch64`, `latest-aarch64`), except `-asahi` images, which are aarch64 by definition
