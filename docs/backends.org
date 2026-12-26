@@ -3,8 +3,8 @@
 #+authors: Zach Podbielniak
 #+categories: immutablue-custom building
 #+created: 2026-10-29T00:00:00-04:00
-#+updated: 2026-11-21T00:00:00-05:00
-#+version: 1.1
+#+updated: 2026-12-26T00:00:00-05:00
+#+version: 1.2
 
 * Overview
 
@@ -138,7 +138,11 @@ make NUCLEUS=1 build             # :45-nucleus
 make CYAN=1 build                # :45-cyan
 make ARCHLINUX=1 build           # quay.io/immutablue/immutablue:arch -> <image>:arch
 make ARCHLINUX=1 NUCLEUS=1 build # :arch-nucleus
+make PLATFORM=linux/arm64 build  # quay.io/immutablue/immutablue:45-aarch64 -> <image>:45-aarch64
+make ASAHI=1 build               # quay.io/immutablue/immutablue:45-asahi -> <image>:45-asahi
 #+end_src
+
+=PLATFORM= defaults to the build machine's architecture, =linux/arm64= with =ASAHI=1= and =linux/amd64= with =ARCHLINUX=1=. A tag that names no architecture is x86_64; others end in it, for the base image and for yours, so building on an ARM machine never overwrites the x86_64 image. =ASAHI=1= images exist for aarch64 only and keep the plain =-asahi= tag.
 
 =ARCHLINUX= and =FREEBSD= accept =1=, =true= or =yes=. The other variant flags keep working; a combination Immutablue does not publish (=ARCHLINUX=1 KINOITE=1=) fails when the base image is pulled.
 
