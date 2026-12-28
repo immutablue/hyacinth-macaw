@@ -497,7 +497,7 @@ immutablue:
       image: quay.io/immutablue/dbox-fedora:43
       pkg_inst_cmd: dnf5 install -y
       pkg_updt_cmd: dnf5 update -y
-      extra_commands:
+      extra_commands: |
         #!/bin/bash
         sudo dnf update -y
         sudo dnf -y install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
